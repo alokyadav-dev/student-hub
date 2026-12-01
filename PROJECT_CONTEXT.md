@@ -293,8 +293,9 @@ step 6
 step 7
 step 8
 step 9
+step 10
 
-Next:  Next: Step 10
+Next:  Next: Step 11
 ---
 
 ## 8. DEVELOPMENT WORKFLOW
