@@ -1,0 +1,158 @@
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
+import {
+  getFirestore,
+  collection,
+  doc,
+  addDoc,
+  setDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  serverTimestamp,
+} from "firebase/firestore";
+
+// Firebase configuration from .env
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+// Firebase services
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+// Google login
+const googleProvider = new GoogleAuthProvider();
+
+export function signInWithGoogle() {
+  return signInWithPopup(auth, googleProvider);
+}
+
+// Logout
+export function logout() {
+  return signOut(auth);
+}
+
+/* ---------------- SUBJECTS ----------------
+   Path: users/{uid}/subjects/{subjectId}
+   Fields: name, code, units, createdAt
+-------------------------------------------- */
+
+// Helper: reference to the user's subjects collection
+function subjectsRef(uid) {
+  return collection(db, "users", uid, "subjects");
+}
+
+// Add a new subject. Returns the new document id.
+export async function addSubject(uid, data) {
+  const docRef = await addDoc(subjectsRef(uid), {
+    name: data.name,
+    code: data.code || "",
+    units: data.units || 5,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+// Get all subjects of the user, oldest first
+export async function getSubjects(uid) {
+  const q = query(subjectsRef(uid), orderBy("createdAt"));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Update some fields of a subject (name, code, units)
+export function updateSubject(uid, id, data) {
+  return updateDoc(doc(db, "users", uid, "subjects", id), data);
+}
+
+// Delete a subject
+export function deleteSubject(uid, id) {
+  return deleteDoc(doc(db, "users", uid, "subjects", id));
+}
+
+/* ---------------- ATTENDANCE ----------------
+   Path: users/{uid}/attendance/{subjectId}_{date}
+   Fields: subjectId, date ('YYYY-MM-DD'), status
+   status = 'present' | 'absent' | 'noclass'
+---------------------------------------------- */
+
+// Save attendance for one subject on one date.
+// Same doc id for the same day, so marking again overwrites.
+export function setAttendance(uid, subjectId, date, status) {
+  return setDoc(doc(db, "users", uid, "attendance", `${subjectId}_${date}`), {
+    subjectId,
+    date,
+    status,
+  });
+}
+
+// Get ALL attendance records of the user
+export async function getAttendance(uid) {
+  const snapshot = await getDocs(collection(db, "users", uid, "attendance"));
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Delete one attendance record
+export function deleteAttendance(uid, subjectId, date) {
+  return deleteDoc(doc(db, "users", uid, "attendance", `${subjectId}_${date}`));
+}
+
+/* ---------------- JOBS ----------------
+   Path: users/{uid}/jobs/{jobId}
+   Fields: title, company, link, platform, expiryDate ('YYYY-MM-DD'),
+           status, notes, createdAt
+   status = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected'
+--------------------------------------- */
+
+// Helper: reference to the user's jobs collection
+function jobsRef(uid) {
+  return collection(db, "users", uid, "jobs");
+}
+
+// Add a new job. Returns the new document id.
+export async function addJob(uid, data) {
+  const docRef = await addDoc(jobsRef(uid), {
+    title: data.title,
+    company: data.company,
+    link: data.link || "",
+    platform: data.platform || "Other",
+    expiryDate: data.expiryDate,
+    status: data.status || "saved",
+    notes: data.notes || "",
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+// Get all jobs of the user (the page sorts them by expiry date)
+export async function getJobs(uid) {
+  const q = query(jobsRef(uid), orderBy("createdAt"));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Update some fields of a job
+export function updateJob(uid, id, data) {
+  return updateDoc(doc(db, "users", uid, "jobs", id), data);
+}
+
+// Delete a job
+export function deleteJob(uid, id) {
+  return deleteDoc(doc(db, "users", uid, "jobs", id));
+}

@@ -264,8 +264,8 @@ Calculate daysLeft using local dates.
 
 ### Build Progress
 
-- [ ] Step 1: Base app, routing and styling.
-- [ ] Step 2: Firebase + Google login.
+- [ x] Step 1: Base app, routing and styling.
+- [x ] Step 2: Firebase + Google login.
 - [ ] Step 3: Subjects management.
 - [ ] Step 4: Attendance + bunk calculator + history.
 - [ ] Step 5: Job dashboard with expiry.
@@ -280,14 +280,15 @@ Calculate daysLeft using local dates.
 
 ### STATUS
 
-Done: Setup S1-S4.
+STATUS
 
-Current: S5 — PROJECT_CONTEXT.md.
+Done:
+- Setup S1-S5
+- Step 1: Base app, routing and styling
+-Step 2.
+step 3.
 
-Next: Step 1 — Base app, routing and styling.
-
-First setup commit: Pending.
-
+Next:  Next: Step 4
 ---
 
 ## 8. DEVELOPMENT WORKFLOW
