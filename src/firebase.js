@@ -11,6 +11,7 @@ import {
   doc,
   addDoc,
   setDoc,
+  getDoc,
   getDocs,
   updateDoc,
   deleteDoc,
@@ -229,6 +230,26 @@ export function saveUnit(uid, subjectId, unitNumber, { done, note }) {
   return setDoc(
     doc(db, "users", uid, "units", `${subjectId}_${unitNumber}`),
     data,
+    { merge: true }
+  );
+}
+
+/* ---------------- SETTINGS (exam date) ----------------
+   Path: users/{uid}/settings/main
+   Fields: examDate ('YYYY-MM-DD')
+------------------------------------------------------- */
+
+// Get the saved exam date ('' if none is saved yet)
+export async function getExamDate(uid) {
+  const snapshot = await getDoc(doc(db, "users", uid, "settings", "main"));
+  return snapshot.exists() ? snapshot.data().examDate || "" : "";
+}
+
+// Save the exam date (an empty string clears it)
+export function saveExamDate(uid, date) {
+  return setDoc(
+    doc(db, "users", uid, "settings", "main"),
+    { examDate: date },
     { merge: true }
   );
 }
