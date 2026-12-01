@@ -156,3 +156,48 @@ export function updateJob(uid, id, data) {
 export function deleteJob(uid, id) {
   return deleteDoc(doc(db, "users", uid, "jobs", id));
 }
+
+/* ---------------- MARKS ----------------
+   Path: users/{uid}/marks/{markId}
+   Fields: subjectId, examName, obtained, max, createdAt
+---------------------------------------- */
+
+// Helper: reference to the user's marks collection
+function marksRef(uid) {
+  return collection(db, "users", uid, "marks");
+}
+
+// Add a new mark. Returns the new document id.
+export async function addMark(uid, data) {
+  const docRef = await addDoc(marksRef(uid), {
+    subjectId: data.subjectId,
+    examName: data.examName,
+    obtained: data.obtained,
+    max: data.max,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+// Get all marks of the user, oldest first.
+// (Marks without createdAt, like sample data, are placed first.)
+export async function getMarks(uid) {
+  const snapshot = await getDocs(marksRef(uid));
+  const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+  list.sort(
+    (a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)
+  );
+
+  return list;
+}
+
+// Update some fields of a mark
+export function updateMark(uid, id, data) {
+  return updateDoc(doc(db, "users", uid, "marks", id), data);
+}
+
+// Delete a mark
+export function deleteMark(uid, id) {
+  return deleteDoc(doc(db, "users", uid, "marks", id));
+}
