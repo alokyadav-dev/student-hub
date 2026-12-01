@@ -266,10 +266,10 @@ Calculate daysLeft using local dates.
 
 - [ x] Step 1: Base app, routing and styling.
 - [x ] Step 2: Firebase + Google login.
-- [ ] Step 3: Subjects management.
-- [ ] Step 4: Attendance + bunk calculator + history.
-- [ ] Step 5: Job dashboard with expiry.
-- [ ] Step 6: Sessional marks with zones.
+- [ x] Step 3: Subjects management.
+- [ x] Step 4: Attendance + bunk calculator + history.
+- [ x] Step 5: Job dashboard with expiry.
+- [ x] Step 6: Sessional marks with zones.
 - [ ] Step 7: Study tracker with unit notes.
 - [ ] Step 8: Home dashboard.
 - [ ] Step 9: Sample data, cleanup and polish.
@@ -287,8 +287,11 @@ Done:
 - Step 1: Base app, routing and styling
 -Step 2.
 step 3.
+Step 4
+Step 5
+step 6  
 
-Next:  Next: Step 4
+Next:  Next: Step 7
 ---
 
 ## 8. DEVELOPMENT WORKFLOW

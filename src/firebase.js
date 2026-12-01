@@ -15,6 +15,7 @@ import {
   updateDoc,
   deleteDoc,
   query,
+  where,
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
@@ -200,4 +201,34 @@ export function updateMark(uid, id, data) {
 // Delete a mark
 export function deleteMark(uid, id) {
   return deleteDoc(doc(db, "users", uid, "marks", id));
+}
+
+/* ---------------- UNITS (study tracker) ----------------
+   Path: users/{uid}/units/{subjectId}_{unitNumber}
+   Fields: subjectId, unitNumber, done (true/false), note
+-------------------------------------------------------- */
+
+// Get all saved units of one subject.
+// Units the user never touched have no document yet.
+export async function getUnits(uid, subjectId) {
+  const q = query(
+    collection(db, "users", uid, "units"),
+    where("subjectId", "==", subjectId)
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Save one unit. Pass { done } or { note } or both.
+// merge: true keeps the other field as it was.
+export function saveUnit(uid, subjectId, unitNumber, { done, note }) {
+  const data = { subjectId, unitNumber: Number(unitNumber) };
+  if (done !== undefined) data.done = done;
+  if (note !== undefined) data.note = note;
+
+  return setDoc(
+    doc(db, "users", uid, "units", `${subjectId}_${unitNumber}`),
+    data,
+    { merge: true }
+  );
 }
