@@ -109,7 +109,9 @@ function Subjects() {
 
   // Delete after confirmation
   async function handleDelete(subject) {
-    const sure = window.confirm(`Delete "${subject.name}"?`);
+    const sure = window.confirm(
+      `Delete "${subject.name}"? Its attendance, marks and study notes will also be deleted.`
+    );
     if (!sure) return;
 
     try {

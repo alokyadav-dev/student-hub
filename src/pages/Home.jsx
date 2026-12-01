@@ -9,6 +9,8 @@ import {
   getJobs,
   getExamDate,
   saveExamDate,
+  loadSampleData,
+  clearAllData,
 } from "../firebase";
 import { daysLeft } from "../utils/dates";
 import { calculateStats, getAttendanceMessage } from "../utils/attendance";
@@ -57,6 +59,10 @@ function Home() {
   const [savingExam, setSavingExam] = useState(false);
   const [examError, setExamError] = useState("");
 
+  const [working, setWorking] = useState(""); // "" | "sample" | "clear"
+  const [actionError, setActionError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0); // change it to load everything again
+
   // Load everything together
   useEffect(() => {
     async function load() {
@@ -87,7 +93,7 @@ function Home() {
     }
 
     load();
-  }, [user.uid]);
+  }, [user.uid, reloadKey]);
 
   // Save the exam date
   async function handleSaveExam() {
@@ -102,6 +108,47 @@ function Home() {
       setExamError(err.message || "Could not save exam date.");
     } finally {
       setSavingExam(false);
+    }
+  }
+
+  // Fill the app with demo data
+  async function handleLoadSample() {
+    try {
+      setActionError("");
+      setWorking("sample");
+
+      await loadSampleData(user.uid);
+
+      setLoading(true);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      console.error("Could not load sample data:", err);
+      setActionError(err.message || "Could not load sample data.");
+    } finally {
+      setWorking("");
+    }
+  }
+
+  // Delete all data of this user after confirmation
+  async function handleClearAll() {
+    const sure = window.confirm(
+      "Delete ALL your subjects, attendance, jobs, marks, notes and exam date? This cannot be undone."
+    );
+    if (!sure) return;
+
+    try {
+      setActionError("");
+      setWorking("clear");
+
+      await clearAllData(user.uid);
+
+      setLoading(true);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      console.error("Could not clear data:", err);
+      setActionError(err.message || "Could not clear your data.");
+    } finally {
+      setWorking("");
     }
   }
 
@@ -131,6 +178,9 @@ function Home() {
       </div>
     );
   }
+
+  // True while saving the exam date, loading sample data or clearing data
+  const busy = savingExam || working !== "";
 
   /* ---------- Attendance ---------- */
   // Only records of subjects that still exist
@@ -193,6 +243,47 @@ function Home() {
     <div>
       <h1 style={{ marginBottom: "16px" }}>Hello, {firstName}</h1>
 
+      {/* Error of sample data / clear data */}
+      {actionError && (
+        <p
+          role="alert"
+          style={{
+            color: "var(--red)",
+            background: "var(--red-bg)",
+            padding: "10px 12px",
+            borderRadius: "8px",
+            marginBottom: "16px",
+            fontSize: "14px",
+          }}
+        >
+          {actionError}
+        </p>
+      )}
+
+      {/* Welcome card for a new user (no subjects yet) */}
+      {subjects.length === 0 && (
+        <div className="card" style={{ marginBottom: "20px" }}>
+          <h3 style={{ marginBottom: "6px" }}>Welcome to Student Hub</h3>
+          <p style={{ color: "var(--muted)", marginBottom: "12px" }}>
+            Add your subjects to start tracking, or load sample data to see how
+            the app works.
+          </p>
+
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+            <button className="button" onClick={handleLoadSample} disabled={busy}>
+              {working === "sample" ? "Loading..." : "Load sample data"}
+            </button>
+            <Link
+              to="/subjects"
+              className="button"
+              style={{ background: "var(--muted)" }}
+            >
+              Add subjects
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Stat cards */}
       <div
         style={{
@@ -252,11 +343,7 @@ function Home() {
             onChange={(e) => setExamDraft(e.target.value)}
             style={{ maxWidth: "220px" }}
           />
-          <button
-            className="button"
-            onClick={handleSaveExam}
-            disabled={savingExam}
-          >
+          <button className="button" onClick={handleSaveExam} disabled={busy}>
             {savingExam ? "Saving..." : "Save exam date"}
           </button>
         </div>
@@ -277,7 +364,11 @@ function Home() {
 
         {subjects.length === 0 ? (
           <p style={{ color: "var(--muted)" }}>
-            No subjects yet. <Link to="/subjects" style={{ color: "var(--primary)", fontWeight: "600" }}>Add your subjects</Link> to get started.
+            No subjects yet.{" "}
+            <Link to="/subjects" style={{ color: "var(--primary)", fontWeight: "600" }}>
+              Add your subjects
+            </Link>{" "}
+            to get started.
           </p>
         ) : redSubjects.length === 0 ? (
           <p style={{ color: "var(--muted)" }}>
@@ -357,6 +448,27 @@ function Home() {
             {link.name}
           </Link>
         ))}
+      </div>
+
+      {/* Clear all data */}
+      <div
+        style={{
+          marginTop: "32px",
+          borderTop: "1px solid var(--border)",
+          paddingTop: "16px",
+        }}
+      >
+        <button
+          className="button"
+          onClick={handleClearAll}
+          disabled={busy}
+          style={{ background: "var(--red)" }}
+        >
+          {working === "clear" ? "Deleting..." : "Clear all my data"}
+        </button>
+        <p style={{ color: "var(--muted)", fontSize: "13px", marginTop: "8px" }}>
+          Deletes all your subjects, attendance, jobs, marks, notes and exam date.
+        </p>
       </div>
     </div>
   );

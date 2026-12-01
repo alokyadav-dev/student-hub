@@ -19,7 +19,11 @@ import {
   where,
   orderBy,
   serverTimestamp,
+  writeBatch,
+  Timestamp,
 } from "firebase/firestore";
+
+import { generateSampleData } from "./utils/sampleData";
 
 // Firebase configuration from .env
 const firebaseConfig = {
@@ -83,9 +87,31 @@ export function updateSubject(uid, id, data) {
   return updateDoc(doc(db, "users", uid, "subjects", id), data);
 }
 
-// Delete a subject
-export function deleteSubject(uid, id) {
-  return deleteDoc(doc(db, "users", uid, "subjects", id));
+// Delete many documents (in groups of 400, a batch allows max 500)
+async function deleteRefs(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+}
+
+// Delete a subject AND its attendance, marks and units
+export async function deleteSubject(uid, id) {
+  const refs = [];
+
+  for (const name of ["attendance", "marks", "units"]) {
+    const q = query(
+      collection(db, "users", uid, name),
+      where("subjectId", "==", id)
+    );
+    const snapshot = await getDocs(q);
+    snapshot.docs.forEach((d) => refs.push(d.ref));
+  }
+
+  // Related data first, the subject itself last
+  await deleteRefs(refs);
+  await deleteDoc(doc(db, "users", uid, "subjects", id));
 }
 
 /* ---------------- ATTENDANCE ----------------
@@ -252,4 +278,94 @@ export function saveExamDate(uid, date) {
     { examDate: date },
     { merge: true }
   );
+}
+
+/* ---------------- SAMPLE DATA + CLEAR ALL ----------------
+   Used by the Home page buttons (demo data and reset)
+---------------------------------------------------------- */
+
+// Write the demo data (subjects, attendance, jobs, marks, unit notes)
+export async function loadSampleData(uid) {
+  const sample = generateSampleData();
+  const batch = writeBatch(db);
+
+  // Every document gets a slightly later time, so the order stays the same
+  const start = Date.now();
+  let tick = 0;
+  const nextTime = () => Timestamp.fromMillis(start + tick++ * 1000);
+
+  // Subjects (auto ids). Remember which id belongs to which sample key.
+  const subjectIds = {};
+  sample.subjects.forEach((subject) => {
+    const ref = doc(subjectsRef(uid));
+    subjectIds[subject.key] = ref.id;
+
+    batch.set(ref, {
+      name: subject.name,
+      code: subject.code,
+      units: subject.units,
+      createdAt: nextTime(),
+    });
+  });
+
+  // Attendance
+  sample.attendance.forEach((item) => {
+    const subjectId = subjectIds[item.subjectKey];
+
+    batch.set(doc(db, "users", uid, "attendance", `${subjectId}_${item.date}`), {
+      subjectId,
+      date: item.date,
+      status: item.status,
+    });
+  });
+
+  // Jobs
+  sample.jobs.forEach((job) => {
+    batch.set(doc(jobsRef(uid)), { ...job, createdAt: nextTime() });
+  });
+
+  // Marks
+  sample.marks.forEach((mark) => {
+    batch.set(doc(marksRef(uid)), {
+      subjectId: subjectIds[mark.subjectKey],
+      examName: mark.examName,
+      obtained: mark.obtained,
+      max: mark.max,
+      createdAt: nextTime(),
+    });
+  });
+
+  // Unit notes
+  sample.units.forEach((unit) => {
+    const subjectId = subjectIds[unit.subjectKey];
+
+    batch.set(doc(db, "users", uid, "units", `${subjectId}_${unit.unitNumber}`), {
+      subjectId,
+      unitNumber: unit.unitNumber,
+      done: unit.done,
+      note: unit.note,
+    });
+  });
+
+  await batch.commit();
+}
+
+// Delete every document of one collection of the user
+async function deleteCollection(uid, name) {
+  const snapshot = await getDocs(collection(db, "users", uid, name));
+  await deleteRefs(snapshot.docs.map((d) => d.ref));
+}
+
+// Delete ALL data of the user (the login account stays)
+export async function clearAllData(uid) {
+  for (const name of [
+    "attendance",
+    "marks",
+    "units",
+    "jobs",
+    "subjects",
+    "settings",
+  ]) {
+    await deleteCollection(uid, name);
+  }
 }

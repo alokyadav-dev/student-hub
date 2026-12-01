@@ -190,6 +190,7 @@ function Attendance() {
               className="input"
               type="date"
               value={date}
+              max={todayString()}
               onChange={(e) => setDate(e.target.value)}
               style={{ maxWidth: "220px", marginBottom: "16px" }}
             />

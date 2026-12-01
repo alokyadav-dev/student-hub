@@ -219,3 +219,7 @@ button {
     padding: 20px 14px;
   }
 }
+/* Long text should wrap inside cards (small screens) */
+.card {
+  overflow-wrap: anywhere;
+}
