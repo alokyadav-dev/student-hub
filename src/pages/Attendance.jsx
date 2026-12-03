@@ -18,13 +18,6 @@ const STATUS_OPTIONS = [
   { value: "noclass", label: "No class" },
 ];
 
-// Button color when a status is selected
-const SELECTED_COLOR = {
-  present: "var(--green)",
-  absent: "var(--red)",
-  noclass: "var(--muted)",
-};
-
 // Badge, text and bar color for each attendance status
 const BADGE_CLASS = {
   green: "badge-green",
@@ -213,19 +206,14 @@ function Attendance() {
                           return (
                             <button
                               key={option.value}
-                              className="button"
+                              className={
+                                selected
+                                  ? `button status-${option.value}`
+                                  : "button button-ghost"
+                              }
                               disabled={saving}
                               onClick={() =>
                                 handleMark(subject.id, date, option.value)
-                              }
-                              style={
-                                selected
-                                  ? { background: SELECTED_COLOR[option.value] }
-                                  : {
-                                      background: "white",
-                                      color: "var(--text)",
-                                      border: "1px solid var(--border)",
-                                    }
                               }
                             >
                               {option.label}
@@ -361,10 +349,9 @@ function Attendance() {
                       </select>
 
                       <button
-                        className="button"
+                        className="button button-danger button-sm"
                         disabled={saving}
                         onClick={() => handleDelete(record)}
-                        style={{ background: "var(--red)" }}
                       >
                         Delete
                       </button>

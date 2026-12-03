@@ -1,17 +1,9 @@
-
+// Full-page loading animation
 function Loader() {
   return (
-    <div
-      style={{
-        minHeight: "50vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        fontSize: "18px",
-        fontWeight: "600",
-      }}
-    >
-      Loading Student Hub...
+    <div className="loader-wrap" role="status" aria-live="polite">
+      <div className="loader-ring" />
+      <p>Loading Student Hub...</p>
     </div>
   );
 }

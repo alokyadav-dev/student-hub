@@ -14,7 +14,7 @@ function SubjectCard({ subject, onEdit, onDelete, disabled }) {
 
       <div style={{ display: "flex", gap: "10px" }}>
         <button
-          className="button"
+          className="button button-ghost button-sm"
           onClick={() => onEdit(subject)}
           disabled={disabled}
         >
@@ -22,10 +22,9 @@ function SubjectCard({ subject, onEdit, onDelete, disabled }) {
         </button>
 
         <button
-          className="button"
+          className="button button-danger button-sm"
           onClick={() => onDelete(subject)}
           disabled={disabled}
-          style={{ background: "var(--red)" }}
         >
           Delete
         </button>

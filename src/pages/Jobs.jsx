@@ -329,11 +329,10 @@ function Jobs() {
 
           {editingId && (
             <button
-              className="button"
+              className="button button-ghost"
               type="button"
               onClick={handleCancelEdit}
               disabled={saving}
-              style={{ background: "var(--muted)" }}
             >
               Cancel
             </button>
@@ -366,17 +365,8 @@ function Jobs() {
           return (
             <button
               key={tab.key}
-              className="button"
+              className={selected ? "button" : "button button-ghost"}
               onClick={() => setActiveTab(tab.key)}
-              style={
-                selected
-                  ? {}
-                  : {
-                      background: "white",
-                      color: "var(--text)",
-                      border: "1px solid var(--border)",
-                    }
-              }
             >
               {tab.label} ({counts[tab.key]})
             </button>

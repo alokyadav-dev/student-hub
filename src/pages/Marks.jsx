@@ -360,11 +360,10 @@ function Marks() {
 
               {editingId && (
                 <button
-                  className="button"
+                  className="button button-ghost"
                   type="button"
                   onClick={handleCancelEdit}
                   disabled={saving}
-                  style={{ background: "var(--muted)" }}
                 >
                   Cancel
                 </button>
@@ -430,22 +429,16 @@ function Marks() {
 
                             <span style={{ display: "flex", gap: "6px" }}>
                               <button
-                                className="button"
+                                className="button button-ghost button-sm"
                                 disabled={saving}
                                 onClick={() => handleEdit(mark)}
-                                style={{ padding: "6px 10px", fontSize: "13px" }}
                               >
                                 Edit
                               </button>
                               <button
-                                className="button"
+                                className="button button-danger button-sm"
                                 disabled={saving}
                                 onClick={() => handleDelete(mark)}
-                                style={{
-                                  padding: "6px 10px",
-                                  fontSize: "13px",
-                                  background: "var(--red)",
-                                }}
                               >
                                 Delete
                               </button>

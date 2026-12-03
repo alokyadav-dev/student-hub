@@ -174,11 +174,10 @@ function Subjects() {
 
           {editingId && (
             <button
-              className="button"
+              className="button button-ghost"
               type="button"
               onClick={handleCancelEdit}
               disabled={saving}
-              style={{ background: "var(--muted)" }}
             >
               Cancel
             </button>

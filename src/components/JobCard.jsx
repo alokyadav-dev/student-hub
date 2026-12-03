@@ -94,15 +94,14 @@ function JobCard({
       </div>
 
       <div style={{ display: "flex", gap: "10px", marginTop: "14px" }}>
-        <button className="button" onClick={() => onEdit(job)} disabled={disabled}>
+        <button className="button button-ghost button-sm" onClick={() => onEdit(job)} disabled={disabled}>
           Edit
         </button>
 
         <button
-          className="button"
+          className="button button-danger button-sm"
           onClick={() => onDelete(job)}
           disabled={disabled}
-          style={{ background: "var(--red)" }}
         >
           Delete
         </button>

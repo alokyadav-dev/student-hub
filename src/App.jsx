@@ -1,8 +1,8 @@
-
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
 import Home from "./pages/Home";
@@ -14,75 +14,85 @@ import Study from "./pages/Study";
 
 function App() {
   const location = useLocation();
+  const { user } = useAuth();
 
   const isLoginPage = location.pathname === "/login";
 
+  // Sidebar and top/bottom bars only for a logged-in user
+  const showShell = !isLoginPage && !!user;
+
   return (
-    <>
-      {!isLoginPage && <Navbar />}
+    <div className={showShell ? "app-layout" : "plain-layout"}>
+      {showShell && <Navbar />}
 
-      <main className="container">
-        <Routes>
-          <Route path="/login" element={<Login />} />
+      <main className={showShell ? "main-app" : "main-plain"}>
+        {/* key = the page fades in again on every route change */}
+        <div
+          key={location.pathname}
+          className={showShell ? "page page-fade" : undefined}
+        >
+          <Routes>
+            <Route path="/login" element={<Login />} />
 
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Home />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/subjects"
-            element={
-              <ProtectedRoute>
-                <Subjects />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/subjects"
+              element={
+                <ProtectedRoute>
+                  <Subjects />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/attendance"
-            element={
-              <ProtectedRoute>
-                <Attendance />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/attendance"
+              element={
+                <ProtectedRoute>
+                  <Attendance />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/jobs"
-            element={
-              <ProtectedRoute>
-                <Jobs />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/jobs"
+              element={
+                <ProtectedRoute>
+                  <Jobs />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/marks"
-            element={
-              <ProtectedRoute>
-                <Marks />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/marks"
+              element={
+                <ProtectedRoute>
+                  <Marks />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/study"
-            element={
-              <ProtectedRoute>
-                <Study />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/study"
+              element={
+                <ProtectedRoute>
+                  <Study />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
       </main>
-    </>
+    </div>
   );
 }
 
