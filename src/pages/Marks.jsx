@@ -11,6 +11,8 @@ import {
 } from "../firebase";
 import { getMarksZone, getZoneLabel } from "../utils/zones";
 import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 
 // Badge and bar color for each zone
 const BADGE_CLASS = {
@@ -44,6 +46,7 @@ function emptyForm(subjectId) {
 
 function Marks() {
   const { user } = useAuth();
+  const showToast = useToast();
 
   const [subjects, setSubjects] = useState([]);
   const [marks, setMarks] = useState([]);
@@ -145,6 +148,8 @@ function Marks() {
         await addMark(user.uid, data);
       }
 
+      showToast(editingId ? "Marks updated" : "Marks added");
+
       await refreshMarks();
       setForm(emptyForm(form.subjectId));
       setEditingId(null);
@@ -186,6 +191,7 @@ function Marks() {
       setSaving(true);
 
       await deleteMark(user.uid, mark.id);
+      showToast("Marks deleted");
 
       // If this mark was being edited, reset the form
       if (editingId === mark.id) {
@@ -214,7 +220,10 @@ function Marks() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: "16px" }}>Sessional Marks</h1>
+      <div className="page-head">
+        <h1>Sessional Marks</h1>
+        <p className="page-sub">Track CT and assignment marks and see your zone for every subject.</p>
+      </div>
 
       {/* Error message */}
       {error && (
@@ -235,14 +244,11 @@ function Marks() {
 
       {/* Empty state: no subjects */}
       {subjects.length === 0 && !error && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          <p style={{ marginBottom: "12px" }}>
-            You have no subjects yet. Add subjects first to enter marks.
-          </p>
-          <Link to="/subjects" className="button" style={{ display: "inline-block" }}>
+        <EmptyState icon="chart" title="No subjects yet" text="Add subjects first to enter marks.">
+          <Link to="/subjects" className="button">
             Go to Subjects
           </Link>
-        </div>
+        </EmptyState>
       )}
 
       {subjects.length > 0 && (

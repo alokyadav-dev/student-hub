@@ -9,6 +9,8 @@ import {
 } from "../firebase";
 import SubjectCard from "../components/SubjectCard";
 import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 
 // Every B.Tech subject has 5 units, so this is fixed
 const UNITS = 5;
@@ -17,6 +19,7 @@ const EMPTY_FORM = { name: "", code: "" };
 
 function Subjects() {
   const { user } = useAuth();
+  const showToast = useToast();
 
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,6 +81,8 @@ function Subjects() {
         await addSubject(user.uid, { name, code, units: UNITS });
       }
 
+      showToast(editingId ? "Subject updated" : "Subject added");
+
       await refreshSubjects();
       setForm(EMPTY_FORM);
       setEditingId(null);
@@ -119,6 +124,7 @@ function Subjects() {
       setSaving(true);
 
       await deleteSubject(user.uid, subject.id);
+      showToast("Subject deleted");
 
       // If this subject was being edited, reset the form
       if (editingId === subject.id) {
@@ -141,7 +147,10 @@ function Subjects() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: "16px" }}>Subjects</h1>
+      <div className="page-head">
+        <h1>Subjects</h1>
+        <p className="page-sub">Add the subjects you study. Every other page uses this list.</p>
+      </div>
 
       {/* Add / Edit form */}
       <form
@@ -204,9 +213,11 @@ function Subjects() {
 
       {/* Empty state */}
       {subjects.length === 0 && !error && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          No subjects yet. Add your first subject using the form above.
-        </div>
+        <EmptyState
+          icon="book"
+          title="No subjects yet"
+          text="Add your first subject using the form above."
+        />
       )}
 
       {/* Subject list */}

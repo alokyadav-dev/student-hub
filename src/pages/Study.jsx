@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getSubjects, getUnits, saveUnit } from "../firebase";
 import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
+import Icon from "../components/Icon";
+import Ring from "../components/Ring";
 
 function Study() {
   const { user } = useAuth();
@@ -143,7 +146,12 @@ function Study() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: "16px" }}>Study Tracker</h1>
+      <div className="page-head">
+        <h1>Study Tracker</h1>
+        <p className="page-sub">
+          Tick off units as you finish them and keep notes for each one.
+        </p>
+      </div>
 
       {/* Error message */}
       {error && (
@@ -164,127 +172,114 @@ function Study() {
 
       {/* Empty state: no subjects */}
       {subjects.length === 0 && !error && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          <p style={{ marginBottom: "12px" }}>
-            You have no subjects yet. Add subjects first to track your study.
-          </p>
-          <Link to="/subjects" className="button" style={{ display: "inline-block" }}>
+        <EmptyState
+          icon="cap"
+          title="No subjects yet"
+          text="Add subjects first to track your study."
+        >
+          <Link to="/subjects" className="button">
             Go to Subjects
           </Link>
-        </div>
+        </EmptyState>
       )}
 
       {subjects.length > 0 && (
         <>
-          {/* Subject dropdown */}
-          <select
-            className="input"
-            value={selectedId}
-            disabled={saving}
-            onChange={(e) => setSelectedId(e.target.value)}
-            style={{ maxWidth: "320px", marginBottom: "16px" }}
-          >
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          {/* Subject picker and progress */}
+          <div className="card study-head">
+            <div className="study-pick">
+              <label htmlFor="study-subject">Subject</label>
+              <select
+                id="study-subject"
+                className="input"
+                value={selectedId}
+                disabled={saving}
+                onChange={(e) => setSelectedId(e.target.value)}
+              >
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <p className="study-count">
+                {doneCount}/{totalUnits} units complete
+              </p>
+              <div className="progress">
+                <div
+                  className="progress-bar"
+                  style={{ width: `${percent}%`, background: "var(--green)" }}
+                />
+              </div>
+            </div>
+
+            <div className="ring-sm">
+              <Ring
+                percent={percent}
+                tone={percent >= 100 ? "green" : percent > 0 ? "yellow" : "muted"}
+                text={`${Math.round(percent)}%`}
+                label="Done"
+              />
+            </div>
+          </div>
 
           {unitsLoading ? (
             <p style={{ color: "var(--muted)" }}>Loading units...</p>
           ) : (
-            <>
-              {/* Progress */}
-              <div className="card" style={{ marginBottom: "16px" }}>
-                <p style={{ fontWeight: "600", marginBottom: "8px" }}>
-                  {doneCount}/{totalUnits} units complete
-                </p>
-                <div className="progress">
-                  <div
-                    className="progress-bar"
-                    style={{
-                      width: `${percent}%`,
-                      background: "var(--green)",
-                    }}
-                  />
-                </div>
-              </div>
+            <div className="unit-list">
+              {unitNumbers.map((n) => {
+                const done = !!unitData[n]?.done;
+                const hasNote = !!unitData[n]?.note;
 
-              {/* Unit rows */}
-              <div style={{ display: "grid", gap: "12px" }}>
-                {unitNumbers.map((n) => {
-                  const hasNote = !!unitData[n]?.note;
+                return (
+                  <div className={done ? "card unit-card is-done" : "card unit-card"} key={n}>
+                    <div className="unit-top">
+                      <span className="unit-num">
+                        {done ? <Icon name="check" /> : n}
+                      </span>
 
-                  return (
-                    <div className="card" key={n}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: "8px",
-                          marginBottom: "10px",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <label
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={!!unitData[n]?.done}
-                            disabled={saving}
-                            onChange={(e) => handleToggle(n, e.target.checked)}
-                          />
-                          Unit {n}
-                        </label>
-
+                      <div className="unit-title">
+                        <h3>Unit {n}</h3>
                         {hasNote && <span className="badge-green">Has note</span>}
                       </div>
 
-                      <textarea
-                        className="input"
-                        rows="3"
-                        placeholder="Important topics of this unit..."
-                        value={drafts[n] || ""}
-                        onChange={(e) =>
-                          setDrafts((prev) => ({ ...prev, [n]: e.target.value }))
-                        }
-                      />
-
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                          marginTop: "10px",
-                        }}
-                      >
-                        <button
-                          className="button"
+                      <label className="unit-check">
+                        <input
+                          type="checkbox"
+                          checked={done}
                           disabled={saving}
-                          onClick={() => handleSaveNote(n)}
-                        >
-                          Save
-                        </button>
-
-                        {savedUnit === n && (
-                          <span style={{ color: "var(--green)", fontSize: "14px" }}>
-                            Saved
-                          </span>
-                        )}
-                      </div>
+                          onChange={(e) => handleToggle(n, e.target.checked)}
+                        />
+                        Done
+                      </label>
                     </div>
-                  );
-                })}
-              </div>
-            </>
+
+                    <textarea
+                      className="input"
+                      rows="3"
+                      placeholder="Important topics of this unit..."
+                      value={drafts[n] || ""}
+                      onChange={(e) =>
+                        setDrafts((prev) => ({ ...prev, [n]: e.target.value }))
+                      }
+                    />
+
+                    <div className="unit-actions">
+                      <button
+                        className="button button-sm"
+                        disabled={saving}
+                        onClick={() => handleSaveNote(n)}
+                      >
+                        Save
+                      </button>
+
+                      {savedUnit === n && <span className="saved-text">Saved</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </>
       )}

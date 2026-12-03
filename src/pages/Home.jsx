@@ -17,6 +17,8 @@ import { calculateStats, getAttendanceMessage } from "../utils/attendance";
 import { getMarksZone, getZoneLabel } from "../utils/zones";
 import Loader from "../components/Loader";
 import Icon from "../components/Icon";
+import Ring from "../components/Ring";
+import { useToast } from "../components/Toast";
 
 const QUICK_LINKS = [
   { name: "Subjects", path: "/subjects", icon: "book" },
@@ -82,36 +84,6 @@ function buildTrend(records) {
 }
 
 // Donut chart with the value in the middle
-function Ring({ percent, tone, text, label }) {
-  const radius = 54;
-  const circumference = 2 * Math.PI * radius;
-  const safe = Math.min(100, Math.max(0, percent));
-  const offset = circumference - (safe / 100) * circumference;
-
-  return (
-    <div className="ring-wrap">
-      <svg className="ring-svg" viewBox="0 0 140 140">
-        <circle className="ring-track" cx="70" cy="70" r={radius} />
-        <circle
-          className="ring-value"
-          cx="70"
-          cy="70"
-          r={radius}
-          style={{
-            stroke: `var(--${tone === "muted" ? "border-strong" : tone})`,
-            strokeDasharray: circumference,
-            "--circ": circumference,
-            "--offset": offset,
-          }}
-        />
-      </svg>
-      <div className="ring-center">
-        <span className={`ring-num text-${tone}`}>{text}</span>
-        <span className="ring-label">{label}</span>
-      </div>
-    </div>
-  );
-}
 
 // Area chart of the attendance trend (needs 2 or more points)
 function TrendChart({ points }) {
@@ -193,6 +165,7 @@ function BarList({ items }) {
 
 function Home() {
   const { user } = useAuth();
+  const showToast = useToast();
 
   const [subjects, setSubjects] = useState([]);
   const [records, setRecords] = useState([]);
@@ -249,6 +222,7 @@ function Home() {
       setSavingExam(true);
 
       await saveExamDate(user.uid, examDraft);
+      showToast("Exam date saved");
       setExamDate(examDraft);
     } catch (err) {
       console.error("Could not save exam date:", err);
@@ -265,6 +239,7 @@ function Home() {
       setWorking("sample");
 
       await loadSampleData(user.uid);
+      showToast("Sample data loaded");
 
       setLoading(true);
       setReloadKey((k) => k + 1);
@@ -288,6 +263,7 @@ function Home() {
       setWorking("clear");
 
       await clearAllData(user.uid);
+      showToast("All your data was cleared");
 
       setLoading(true);
       setReloadKey((k) => k + 1);

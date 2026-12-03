@@ -5,6 +5,8 @@ import { addJob, getJobs, updateJob, deleteJob } from "../firebase";
 import { daysLeft } from "../utils/dates";
 import JobCard from "../components/JobCard";
 import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 
 const PLATFORMS = ["LinkedIn", "Naukri", "Indeed", "Company site", "Other"];
 
@@ -49,6 +51,7 @@ function cleanLink(link) {
 
 function Jobs() {
   const { user } = useAuth();
+  const showToast = useToast();
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,6 +129,8 @@ function Jobs() {
         await addJob(user.uid, data);
       }
 
+      showToast(editingId ? "Job updated" : "Job added");
+
       await refreshJobs();
       setForm(EMPTY_FORM);
       setEditingId(null);
@@ -167,6 +172,7 @@ function Jobs() {
       setSaving(true);
 
       await updateJob(user.uid, job.id, { status });
+      showToast("Status updated");
 
       // Update the list on screen
       setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, status } : j)));
@@ -188,6 +194,7 @@ function Jobs() {
       setSaving(true);
 
       await deleteJob(user.uid, job.id);
+      showToast("Job deleted");
 
       // If this job was being edited, reset the form
       if (editingId === job.id) {
@@ -230,7 +237,10 @@ function Jobs() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: "16px" }}>Jobs Dashboard</h1>
+      <div className="page-head">
+        <h1>Jobs Dashboard</h1>
+        <p className="page-sub">Save job openings and never miss a deadline.</p>
+      </div>
 
       {/* Add / Edit form */}
       <form
@@ -376,15 +386,19 @@ function Jobs() {
 
       {/* Empty states */}
       {jobList.length === 0 && !error && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          No jobs yet. Add your first job using the form above.
-        </div>
+        <EmptyState
+          icon="briefcase"
+          title="No jobs yet"
+          text="Add your first job using the form above."
+        />
       )}
 
       {jobList.length > 0 && visibleJobs.length === 0 && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          No jobs in this tab.
-        </div>
+        <EmptyState
+          icon="briefcase"
+          title="No jobs in this tab"
+          text="Try another filter or add a new job."
+        />
       )}
 
       {/* Job list */}

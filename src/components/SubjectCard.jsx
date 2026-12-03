@@ -1,18 +1,24 @@
+import Icon from "./Icon";
+
 // Shows one subject with Edit and Delete buttons
 function SubjectCard({ subject, onEdit, onDelete, disabled }) {
+  const initial = subject.name.trim().charAt(0).toUpperCase() || "S";
+
   return (
     <div className="card">
-      <h3 style={{ marginBottom: "6px" }}>{subject.name}</h3>
+      <div className="subject-top">
+        <span className="subject-avatar">{initial}</span>
 
-      <p style={{ color: "var(--muted)", fontSize: "14px" }}>
-        {subject.code ? `Code: ${subject.code}` : "No code"}
-      </p>
+        <div className="subject-info">
+          <h3>{subject.name}</h3>
+          <p>
+            {subject.code ? subject.code : "No code"} · {subject.units} units
+          </p>
+        </div>
 
-      <p style={{ color: "var(--muted)", fontSize: "14px", marginBottom: "14px" }}>
-        Units: {subject.units}
-      </p>
+      </div>
 
-      <div style={{ display: "flex", gap: "10px" }}>
+      <div className="card-actions">
         <button
           className="button button-ghost button-sm"
           onClick={() => onEdit(subject)}
@@ -26,6 +32,7 @@ function SubjectCard({ subject, onEdit, onDelete, disabled }) {
           onClick={() => onDelete(subject)}
           disabled={disabled}
         >
+          <Icon name="trash" />
           Delete
         </button>
       </div>

@@ -11,6 +11,8 @@ import {
 import { todayString } from "../utils/dates";
 import { calculateStats, getAttendanceMessage } from "../utils/attendance";
 import Loader from "../components/Loader";
+import EmptyState from "../components/EmptyState";
+import { useToast } from "../components/Toast";
 
 const STATUS_OPTIONS = [
   { value: "present", label: "Present" },
@@ -34,6 +36,7 @@ const BAR_COLOR = {
 
 function Attendance() {
   const { user } = useAuth();
+  const showToast = useToast();
 
   const [subjects, setSubjects] = useState([]);
   const [records, setRecords] = useState([]);
@@ -88,6 +91,7 @@ function Attendance() {
       setSaving(true);
 
       await setAttendance(user.uid, subjectId, day, status);
+      showToast("Attendance saved");
 
       // Update the list on screen: replace the old record of that day
       setRecords((prev) => [
@@ -112,6 +116,7 @@ function Attendance() {
       setSaving(true);
 
       await deleteAttendance(user.uid, record.subjectId, record.date);
+      showToast("Record deleted");
 
       setRecords((prev) =>
         prev.filter(
@@ -137,7 +142,10 @@ function Attendance() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: "16px" }}>Attendance</h1>
+      <div className="page-head">
+        <h1>Attendance</h1>
+        <p className="page-sub">Mark each class and see how many you can bunk.</p>
+      </div>
 
       {/* Error message */}
       {error && (
@@ -158,14 +166,11 @@ function Attendance() {
 
       {/* Empty state: no subjects */}
       {subjects.length === 0 && !error && (
-        <div className="card" style={{ textAlign: "center", color: "var(--muted)" }}>
-          <p style={{ marginBottom: "12px" }}>
-            You have no subjects yet. Add subjects first to mark attendance.
-          </p>
-          <Link to="/subjects" className="button" style={{ display: "inline-block" }}>
+        <EmptyState icon="calendar" title="No subjects yet" text="Add subjects first to mark attendance.">
+          <Link to="/subjects" className="button">
             Go to Subjects
           </Link>
-        </div>
+        </EmptyState>
       )}
 
       {subjects.length > 0 && (

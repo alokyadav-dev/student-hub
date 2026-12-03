@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { ToastProvider } from "./components/Toast";
 import { useAuth } from "./context/AuthContext";
 
 import Login from "./pages/Login";
@@ -22,6 +23,7 @@ function App() {
   const showShell = !isLoginPage && !!user;
 
   return (
+    <ToastProvider>
     <div className={showShell ? "app-layout" : "plain-layout"}>
       {showShell && <Navbar />}
 
@@ -93,6 +95,7 @@ function App() {
         </div>
       </main>
     </div>
+    </ToastProvider>
   );
 }
 
