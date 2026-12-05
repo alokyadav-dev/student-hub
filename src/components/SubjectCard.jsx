@@ -5,7 +5,7 @@ function SubjectCard({ subject, onEdit, onDelete, disabled }) {
   const initial = subject.name.trim().charAt(0).toUpperCase() || "S";
 
   return (
-    <div className="card">
+    <div className="card subject-card">
       <div className="subject-top">
         <span className="subject-avatar">{initial}</span>
 
@@ -24,6 +24,7 @@ function SubjectCard({ subject, onEdit, onDelete, disabled }) {
           onClick={() => onEdit(subject)}
           disabled={disabled}
         >
+          <Icon name="pencil" />
           Edit
         </button>
 

@@ -19,6 +19,7 @@ import Loader from "../components/Loader";
 import Icon from "../components/Icon";
 import Ring from "../components/Ring";
 import { useToast } from "../components/Toast";
+import { useConfirm } from "../components/ConfirmDialog";
 
 const QUICK_LINKS = [
   { name: "Subjects", path: "/subjects", icon: "book" },
@@ -166,6 +167,7 @@ function BarList({ items }) {
 function Home() {
   const { user } = useAuth();
   const showToast = useToast();
+  const confirm = useConfirm();
 
   const [subjects, setSubjects] = useState([]);
   const [records, setRecords] = useState([]);
@@ -253,9 +255,12 @@ function Home() {
 
   // Delete all data of this user after confirmation
   async function handleClearAll() {
-    const sure = window.confirm(
-      "Delete ALL your subjects, attendance, jobs, marks, notes and exam date? This cannot be undone."
-    );
+    const sure = await confirm({
+      title: "Clear all your data?",
+      message:
+        "All your subjects, attendance, jobs, marks, notes and exam date will be deleted. This cannot be undone.",
+      confirmText: "Yes, clear everything",
+    });
     if (!sure) return;
 
     try {

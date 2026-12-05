@@ -12,7 +12,9 @@ import {
 import { getMarksZone, getZoneLabel } from "../utils/zones";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
+import Icon from "../components/Icon";
 import { useToast } from "../components/Toast";
+import { useConfirm } from "../components/ConfirmDialog";
 
 // Badge and bar color for each zone
 const BADGE_CLASS = {
@@ -47,6 +49,7 @@ function emptyForm(subjectId) {
 function Marks() {
   const { user } = useAuth();
   const showToast = useToast();
+  const confirm = useConfirm();
 
   const [subjects, setSubjects] = useState([]);
   const [marks, setMarks] = useState([]);
@@ -183,7 +186,11 @@ function Marks() {
 
   // Delete after confirmation
   async function handleDelete(mark) {
-    const sure = window.confirm(`Delete "${mark.examName}"?`);
+    const sure = await confirm({
+      title: "Delete these marks?",
+      message: `The marks of "${mark.examName}" will be removed.`,
+      confirmText: "Delete marks",
+    });
     if (!sure) return;
 
     try {
@@ -304,62 +311,75 @@ function Marks() {
           </div>
 
           {/* Add / Edit form */}
-          <form
-            className="card"
-            onSubmit={handleSubmit}
-            style={{ marginBottom: "20px", display: "grid", gap: "12px" }}
-          >
-            <h3>{editingId ? "Edit marks" : "Add marks"}</h3>
-
-            <div>
-              <label
-                style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}
-              >
-                Subject
-              </label>
-              <select
-                className="input"
-                name="subjectId"
-                value={form.subjectId}
-                onChange={handleChange}
-              >
-                {subjects.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name}
-                  </option>
-                ))}
-              </select>
+          <form className="card form-card" onSubmit={handleSubmit}>
+            <div className="form-head">
+              <span className="form-head-icon">
+                <Icon name={editingId ? "pencil" : "plus"} />
+              </span>
+              <h3>{editingId ? "Edit marks" : "Add marks"}</h3>
+              {editingId && <span className="badge-teal">Editing</span>}
             </div>
 
-            <input
-              className="input"
-              name="examName"
-              placeholder="Exam name (CT-1, CT-2, Assignment)"
-              value={form.examName}
-              onChange={handleChange}
-            />
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="marks-subject">Subject</label>
+                <select
+                  id="marks-subject"
+                  className="input"
+                  name="subjectId"
+                  value={form.subjectId}
+                  onChange={handleChange}
+                >
+                  {subjects.map((subject) => (
+                    <option key={subject.id} value={subject.id}>
+                      {subject.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <input
-              className="input"
-              type="number"
-              step="any"
-              name="obtained"
-              placeholder="Obtained marks"
-              value={form.obtained}
-              onChange={handleChange}
-            />
+              <div className="field">
+                <label htmlFor="marks-exam">Exam name</label>
+                <input
+                  id="marks-exam"
+                  className="input"
+                  name="examName"
+                  placeholder="CT-1, CT-2, Assignment"
+                  value={form.examName}
+                  onChange={handleChange}
+                />
+              </div>
 
-            <input
-              className="input"
-              type="number"
-              step="any"
-              name="max"
-              placeholder="Max marks"
-              value={form.max}
-              onChange={handleChange}
-            />
+              <div className="field">
+                <label htmlFor="marks-obtained">Obtained marks</label>
+                <input
+                  id="marks-obtained"
+                  className="input"
+                  type="number"
+                  step="any"
+                  name="obtained"
+                  placeholder="e.g. 24"
+                  value={form.obtained}
+                  onChange={handleChange}
+                />
+              </div>
 
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <div className="field">
+                <label htmlFor="marks-max">Max marks</label>
+                <input
+                  id="marks-max"
+                  className="input"
+                  type="number"
+                  step="any"
+                  name="max"
+                  placeholder="e.g. 30"
+                  value={form.max}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            <div className="form-actions">
               <button className="button" type="submit" disabled={saving}>
                 {saving ? "Saving..." : editingId ? "Update marks" : "Add marks"}
               </button>

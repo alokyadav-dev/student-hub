@@ -580,6 +580,7 @@ p[role="alert"] {
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
   z-index: 50;
+  overflow-y: auto;
 }
 
 .brand {
@@ -1932,6 +1933,354 @@ form.card > div:last-child {
   .ring-sm {
     align-self: center;
   }
+}
+
+/* ---------- Forms (2 columns) ---------- */
+.form-card {
+  margin-bottom: 24px;
+}
+
+.form-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.form-head-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--primary);
+  background: var(--teal-bg);
+}
+
+.form-head-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+.field .optional {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+/* ---------- Date shortcuts (Attendance) ---------- */
+.date-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.date-row .input {
+  width: auto;
+  min-width: 190px;
+}
+
+.chip {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--ghost-bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.chip:hover {
+  border-color: rgba(45, 212, 191, 0.55);
+  background: var(--ghost-hover-bg);
+}
+
+.chip.active {
+  color: var(--primary);
+  background: var(--teal-bg);
+  border-color: rgba(45, 212, 191, 0.55);
+}
+
+/* ---------- Job cards ---------- */
+.job-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.job-company {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+
+.job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.job-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.job-date svg,
+.job-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.job-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.job-link:hover {
+  text-decoration: underline;
+}
+
+.job-notes {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--hover-bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.job-status {
+  margin-top: 12px;
+}
+
+/* ---------- Home: small helpers ---------- */
+.hero-date {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card-head-sub {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.exam-sub {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legend-dash {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 2px dashed var(--accent);
+  opacity: 0.75;
+}
+
+.section-title {
+  margin: 6px 0 12px;
+  font-size: 1rem;
+}
+
+.tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.tile-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Cards in a row line up their buttons at the bottom */
+.job-card,
+.subject-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-card .job-status {
+  margin-bottom: 16px;
+}
+
+.job-card .card-actions,
+.subject-card .card-actions {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* Study: unit cards in two columns on wide screens */
+@media (min-width: 1100px) {
+  .unit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: forms in one column */
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Confirm dialog ---------- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 9, 15, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease;
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 26px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: popIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.modal-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.modal h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.modal p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 22px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.modal-actions .button {
+  flex: 1 1 140px;
+}
+
+/* ---------- Error screen ---------- */
+.error-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.error-screen p {
+  max-width: 380px;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
 
 /* Respect users who prefer less motion */

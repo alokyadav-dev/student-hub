@@ -8,9 +8,11 @@ import {
   deleteSubject,
 } from "../firebase";
 import SubjectCard from "../components/SubjectCard";
+import Icon from "../components/Icon";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import { useToast } from "../components/Toast";
+import { useConfirm } from "../components/ConfirmDialog";
 
 // Every B.Tech subject has 5 units, so this is fixed
 const UNITS = 5;
@@ -20,6 +22,7 @@ const EMPTY_FORM = { name: "", code: "" };
 function Subjects() {
   const { user } = useAuth();
   const showToast = useToast();
+  const confirm = useConfirm();
 
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -114,9 +117,11 @@ function Subjects() {
 
   // Delete after confirmation
   async function handleDelete(subject) {
-    const sure = window.confirm(
-      `Delete "${subject.name}"? Its attendance, marks and study notes will also be deleted.`
-    );
+    const sure = await confirm({
+      title: "Delete subject?",
+      message: `"${subject.name}" and all its attendance, marks and study notes will be deleted. This cannot be undone.`,
+      confirmText: "Delete subject",
+    });
     if (!sure) return;
 
     try {
@@ -153,30 +158,44 @@ function Subjects() {
       </div>
 
       {/* Add / Edit form */}
-      <form
-        className="card"
-        onSubmit={handleSubmit}
-        style={{ marginBottom: "20px", display: "grid", gap: "12px" }}
-      >
-        <h3>{editingId ? "Edit subject" : "Add a subject"}</h3>
+      <form className="card form-card" onSubmit={handleSubmit}>
+        <div className="form-head">
+          <span className="form-head-icon">
+            <Icon name={editingId ? "pencil" : "plus"} />
+          </span>
+          <h3>{editingId ? "Edit subject" : "Add a subject"}</h3>
+          {editingId && <span className="badge-teal">Editing</span>}
+        </div>
 
-        <input
-          className="input"
-          name="name"
-          placeholder="Subject name (required)"
-          value={form.name}
-          onChange={handleChange}
-        />
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="subject-name">Subject name</label>
+            <input
+              id="subject-name"
+              className="input"
+              name="name"
+              placeholder="e.g. Data Structures"
+              value={form.name}
+              onChange={handleChange}
+            />
+          </div>
 
-        <input
-          className="input"
-          name="code"
-          placeholder="Subject code (optional)"
-          value={form.code}
-          onChange={handleChange}
-        />
+          <div className="field">
+            <label htmlFor="subject-code">
+              Subject code <span className="optional">(optional)</span>
+            </label>
+            <input
+              id="subject-code"
+              className="input"
+              name="code"
+              placeholder="e.g. KCS301"
+              value={form.code}
+              onChange={handleChange}
+            />
+          </div>
+        </div>
 
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+        <div className="form-actions">
           <button className="button" type="submit" disabled={saving}>
             {saving ? "Saving..." : editingId ? "Update subject" : "Add subject"}
           </button>

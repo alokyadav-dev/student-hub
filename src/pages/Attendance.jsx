@@ -13,6 +13,7 @@ import { calculateStats, getAttendanceMessage } from "../utils/attendance";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import { useToast } from "../components/Toast";
+import { useConfirm } from "../components/ConfirmDialog";
 
 const STATUS_OPTIONS = [
   { value: "present", label: "Present" },
@@ -34,9 +35,19 @@ const BAR_COLOR = {
   none: "var(--border)",
 };
 
+// 'YYYY-MM-DD' moved by some days (local time)
+function shiftDate(dateString, days) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  const next = new Date(year, month - 1, day + days);
+  const m = String(next.getMonth() + 1).padStart(2, "0");
+  const d = String(next.getDate()).padStart(2, "0");
+  return `${next.getFullYear()}-${m}-${d}`;
+}
+
 function Attendance() {
   const { user } = useAuth();
   const showToast = useToast();
+  const confirm = useConfirm();
 
   const [subjects, setSubjects] = useState([]);
   const [records, setRecords] = useState([]);
@@ -108,7 +119,11 @@ function Attendance() {
 
   // Delete one record after confirmation
   async function handleDelete(record) {
-    const sure = window.confirm(`Delete the record of ${record.date}?`);
+    const sure = await confirm({
+      title: "Delete this record?",
+      message: `The attendance record of ${record.date} will be removed.`,
+      confirmText: "Delete record",
+    });
     if (!sure) return;
 
     try {
@@ -179,19 +194,35 @@ function Attendance() {
           <h2 style={{ marginBottom: "10px" }}>Mark attendance</h2>
 
           <div className="card" style={{ marginBottom: "20px" }}>
-            <label
-              style={{ display: "block", fontSize: "14px", marginBottom: "6px" }}
-            >
+            <label className="date-label" htmlFor="attendance-date">
               Date
             </label>
-            <input
-              className="input"
-              type="date"
-              value={date}
-              max={todayString()}
-              onChange={(e) => setDate(e.target.value)}
-              style={{ maxWidth: "220px", marginBottom: "16px" }}
-            />
+            <div className="date-row">
+              <input
+                id="attendance-date"
+                className="input"
+                type="date"
+                value={date}
+                max={todayString()}
+                onChange={(e) => setDate(e.target.value)}
+              />
+              <button
+                type="button"
+                className={date === todayString() ? "chip active" : "chip"}
+                onClick={() => setDate(todayString())}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                className={
+                  date === shiftDate(todayString(), -1) ? "chip active" : "chip"
+                }
+                onClick={() => setDate(shiftDate(todayString(), -1))}
+              >
+                Yesterday
+              </button>
+            </div>
 
             {date ? (
               <div style={{ display: "grid", gap: "14px" }}>

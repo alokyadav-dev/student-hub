@@ -1,3 +1,15 @@
+import Icon from "./Icon";
+
+// 'YYYY-MM-DD' -> '3 Dec 2026'
+function formatDate(dateString) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 // Shows one job. The page works out `days` and `state` and passes them in.
 // state = 'expired' | 'soon' | 'active'
 function JobCard({
@@ -27,59 +39,41 @@ function JobCard({
   const hasLink = /^https?:\/\//i.test(job.link || "");
 
   return (
-    <div className="card" style={{ opacity: state === "expired" ? 0.6 : 1 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "8px",
-          marginBottom: "6px",
-        }}
-      >
-        <h3>{job.title}</h3>
-        <span className={badgeClass} style={{ whiteSpace: "nowrap" }}>
-          {badgeText}
+    <div className="card job-card" style={{ opacity: state === "expired" ? 0.6 : 1 }}>
+      <div className="job-top">
+        <div>
+          <h3>{job.title}</h3>
+          <p className="job-company">{job.company}</p>
+        </div>
+        <span className={badgeClass}>{badgeText}</span>
+      </div>
+
+      <div className="job-meta">
+        <span className="badge-neutral">{job.platform}</span>
+        <span className="job-date">
+          <Icon name="calendar" />
+          {formatDate(job.expiryDate)}
         </span>
       </div>
 
-      <p style={{ fontWeight: "600", marginBottom: "4px" }}>{job.company}</p>
-
-      <p style={{ color: "var(--muted)", fontSize: "14px" }}>
-        {job.platform} | Expiry: {job.expiryDate}
-      </p>
-
       {hasLink && (
-        <p style={{ marginTop: "6px", fontSize: "14px" }}>
-          <a
-            href={job.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--primary)", fontWeight: "600" }}
-          >
-            Open job link
-          </a>
-        </p>
-      )}
-
-      {job.notes && (
-        <p
-          style={{
-            marginTop: "8px",
-            fontSize: "14px",
-            color: "var(--muted)",
-            whiteSpace: "pre-wrap",
-          }}
+        <a
+          className="job-link"
+          href={job.link}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          {job.notes}
-        </p>
+          <Icon name="link" />
+          Open job link
+        </a>
       )}
 
-      <div style={{ marginTop: "12px" }}>
-        <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>
-          Status
-        </label>
+      {job.notes && <p className="job-notes">{job.notes}</p>}
+
+      <div className="field job-status">
+        <label htmlFor={`status-${job.id}`}>Status</label>
         <select
+          id={`status-${job.id}`}
           className="input"
           value={job.status}
           disabled={disabled}
@@ -93,8 +87,13 @@ function JobCard({
         </select>
       </div>
 
-      <div style={{ display: "flex", gap: "10px", marginTop: "14px" }}>
-        <button className="button button-ghost button-sm" onClick={() => onEdit(job)} disabled={disabled}>
+      <div className="card-actions">
+        <button
+          className="button button-ghost button-sm"
+          onClick={() => onEdit(job)}
+          disabled={disabled}
+        >
+          <Icon name="pencil" />
           Edit
         </button>
 
@@ -103,6 +102,7 @@ function JobCard({
           onClick={() => onDelete(job)}
           disabled={disabled}
         >
+          <Icon name="trash" />
           Delete
         </button>
       </div>

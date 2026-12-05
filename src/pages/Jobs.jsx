@@ -4,9 +4,11 @@ import { useAuth } from "../context/AuthContext";
 import { addJob, getJobs, updateJob, deleteJob } from "../firebase";
 import { daysLeft } from "../utils/dates";
 import JobCard from "../components/JobCard";
+import Icon from "../components/Icon";
 import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import { useToast } from "../components/Toast";
+import { useConfirm } from "../components/ConfirmDialog";
 
 const PLATFORMS = ["LinkedIn", "Naukri", "Indeed", "Company site", "Other"];
 
@@ -52,6 +54,7 @@ function cleanLink(link) {
 function Jobs() {
   const { user } = useAuth();
   const showToast = useToast();
+  const confirm = useConfirm();
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -186,7 +189,11 @@ function Jobs() {
 
   // Delete after confirmation
   async function handleDelete(job) {
-    const sure = window.confirm(`Delete "${job.title}" at ${job.company}?`);
+    const sure = await confirm({
+      title: "Delete this job?",
+      message: `"${job.title}" at ${job.company} will be removed from your dashboard.`,
+      confirmText: "Delete job",
+    });
     if (!sure) return;
 
     try {
@@ -243,96 +250,117 @@ function Jobs() {
       </div>
 
       {/* Add / Edit form */}
-      <form
-        className="card"
-        onSubmit={handleSubmit}
-        style={{ marginBottom: "20px", display: "grid", gap: "12px" }}
-      >
-        <h3>{editingId ? "Edit job" : "Add a job"}</h3>
-
-        <input
-          className="input"
-          name="title"
-          placeholder="Job title (required)"
-          value={form.title}
-          onChange={handleChange}
-        />
-
-        <input
-          className="input"
-          name="company"
-          placeholder="Company (required)"
-          value={form.company}
-          onChange={handleChange}
-        />
-
-        <input
-          className="input"
-          name="link"
-          placeholder="Job link (optional)"
-          value={form.link}
-          onChange={handleChange}
-        />
-
-        <div>
-          <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>
-            Platform
-          </label>
-          <select
-            className="input"
-            name="platform"
-            value={form.platform}
-            onChange={handleChange}
-          >
-            {PLATFORMS.map((platform) => (
-              <option key={platform} value={platform}>
-                {platform}
-              </option>
-            ))}
-          </select>
+      <form className="card form-card" onSubmit={handleSubmit}>
+        <div className="form-head">
+          <span className="form-head-icon">
+            <Icon name={editingId ? "pencil" : "plus"} />
+          </span>
+          <h3>{editingId ? "Edit job" : "Add a job"}</h3>
+          {editingId && <span className="badge-teal">Editing</span>}
         </div>
 
-        <div>
-          <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>
-            Expiry date (required)
-          </label>
-          <input
-            className="input"
-            type="date"
-            name="expiryDate"
-            value={form.expiryDate}
-            onChange={handleChange}
-          />
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="job-title">Job title</label>
+            <input
+              id="job-title"
+              className="input"
+              name="title"
+              placeholder="e.g. React Developer Intern"
+              value={form.title}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="job-company">Company</label>
+            <input
+              id="job-company"
+              className="input"
+              name="company"
+              placeholder="e.g. TechNova"
+              value={form.company}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="job-link">
+              Job link <span className="optional">(optional)</span>
+            </label>
+            <input
+              id="job-link"
+              className="input"
+              name="link"
+              placeholder="https://..."
+              value={form.link}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="job-platform">Platform</label>
+            <select
+              id="job-platform"
+              className="input"
+              name="platform"
+              value={form.platform}
+              onChange={handleChange}
+            >
+              {PLATFORMS.map((platform) => (
+                <option key={platform} value={platform}>
+                  {platform}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="job-expiry">Expiry date</label>
+            <input
+              id="job-expiry"
+              className="input"
+              type="date"
+              name="expiryDate"
+              value={form.expiryDate}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="job-status">Status</label>
+            <select
+              id="job-status"
+              className="input"
+              name="status"
+              value={form.status}
+              onChange={handleChange}
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field span-2">
+            <label htmlFor="job-notes">
+              Notes <span className="optional">(optional)</span>
+            </label>
+            <textarea
+              id="job-notes"
+              className="input"
+              name="notes"
+              rows="3"
+              placeholder="Anything to remember about this job"
+              value={form.notes}
+              onChange={handleChange}
+            />
+          </div>
         </div>
 
-        <div>
-          <label style={{ display: "block", fontSize: "13px", marginBottom: "4px" }}>
-            Status
-          </label>
-          <select
-            className="input"
-            name="status"
-            value={form.status}
-            onChange={handleChange}
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <textarea
-          className="input"
-          name="notes"
-          rows="3"
-          placeholder="Notes (optional)"
-          value={form.notes}
-          onChange={handleChange}
-        />
-
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+        <div className="form-actions">
           <button className="button" type="submit" disabled={saving}>
             {saving ? "Saving..." : editingId ? "Update job" : "Add job"}
           </button>
